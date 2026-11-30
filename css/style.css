@@ -88,3 +88,16 @@ body.mode-terang .bon-chip-btn{background:#f8fafc;border-color:#cbd5e1;color:#1e
 body.mode-terang .bon-chip-btn.aktif{background:#e11d48;border-color:#be123c;color:#ffffff}
 body.mode-terang .bon-tempo-cepat button,body.mode-terang .bon-btn-tunda{background:#e2e8f0;border-color:#94a3b8;color:#0f172a}
 body.mode-terang input,body.mode-terang select,body.mode-terang textarea{background:#f8fafc;color:#0f172a;border-color:#94a3b8}
+
+/* Kontras khusus Mode Terang */
+body.mode-terang .card h2,body.mode-terang .card h3{color:#0f172a !important}
+body.mode-terang label,body.mode-terang .card label{color:#1e293b !important;font-weight:600}
+body.mode-terang .card small,body.mode-terang small{color:#475569 !important}
+body.mode-terang .card strong{color:#0f172a}
+body.mode-terang .btn-filter-trx{background:#f8fafc;border-color:#cbd5e1;color:#1e293b}
+body.mode-terang .btn-filter-trx.aktif{background:#e11d48;border-color:#be123c;color:#ffffff}
+body.mode-terang .btn-list-tujuan{background:#e2e8f0;border-color:#94a3b8;color:#0f172a}
+body.mode-terang .tujuan-popover{background:#ffffff;border-color:#cbd5e1}
+body.mode-terang .tujuan-chip{background:#ffe4e6;border-color:#fb7185;color:#9f1239}
+body.mode-terang .tujuan-chip:hover{background:#e11d48;color:#ffffff}
+body.mode-terang .bon-tag-merah{color:#dc2626 !important}
