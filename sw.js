@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-agen-v79";
+const CACHE_NAME = "pos-agen-v80";
 const ASSETS = [
   "./icon/icon-192.png", "./icon/icon-512.png", "./",
   "./index.html",
