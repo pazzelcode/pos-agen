@@ -154,3 +154,12 @@ body.mode-terang #btn-reset-lisensi{background:#fee2e2 !important;color:#991b1b 
 /* Kontrol buka-tutup Modal Aktivasi v73 */
 #modal-aktivasi-pos{display:none !important}
 #modal-aktivasi-pos.is-open{display:flex !important}
+
+/* Kunci PIN Lokal v76 */
+#modal-pin-lock{display:none !important}
+#modal-pin-lock.is-open{display:flex !important}
+#modal-lupa-pin-login.is-open{display:flex !important}
+body.mode-terang #pin-security-box{background:#f8fafc !important;color:#0f172a !important;border-color:#cbd5e1 !important}
+body.mode-terang #pin-security-box #pin-status-teks{color:#334155 !important}
+body.mode-terang #pin-security-box input,body.mode-terang #modal-pin-lock input,body.mode-terang #modal-lupa-pin-login input{background:#ffffff !important;color:#0f172a !important;border-color:#94a3b8 !important}
+body.mode-terang #modal-pin-lock .pin-key{background:#f1f5f9 !important;color:#0f172a !important;border-color:#cbd5e1 !important}

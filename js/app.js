@@ -898,7 +898,213 @@ const initResetLicenseBtn = () => {
     alert("Lisensi aktif telah dihapus. Coba klik Simpan Transaksi untuk menguji modal aktivasi.");
   });
 };
+// === KUNCI PIN LOKAL (v76) ===
+const PIN_HASH_KEY = "pos_agen_pin_hash_v1";
+const PIN_LOCKED_KEY = "pos_agen_pin_locked_v1";
+const PIN_FAIL_KEY = "pos_agen_pin_fail_v1";
+const PIN_AUTH_KEY = "pos_agen_pin_auth_v1";
+const fastPinHash = (raw) => {
+  let h = 2166136261;
+  const s = String(raw || "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+};
+const computePinDigest = async (pin, salt) => {
+  const payload = String(salt || "") + "::" + String(pin || "");
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch {}
+  }
+  return fastPinHash(payload) + fastPinHash(payload.split("").reverse().join(""));
+};
+const getPinRecord = () => {
+  const raw = typeof getStoreVal === "function" ? getStoreVal(PIN_HASH_KEY) : "";
+  if (!raw) return null;
+  try { const p = JSON.parse(raw); return (p && p.hash && p.salt) ? p : null; } catch { return null; }
+};
+const hasPinConfigured = () => Boolean(getPinRecord());
+const setPinLockedFlag = (locked) => {
+  if (typeof setStoreVal === "function") setStoreVal(PIN_LOCKED_KEY, locked ? "1" : "0");
+};
+const isPinLockedNow = () => {
+  if (!hasPinConfigured()) return false;
+  const v = typeof getStoreVal === "function" ? getStoreVal(PIN_LOCKED_KEY) : "";
+  return v === "1";
+};
+const syncPinLockModal = () => {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+  const modal = document.getElementById("modal-pin-lock");
+  const statusEl = document.getElementById("pin-status-teks");
+  if (statusEl) {
+    statusEl.textContent = hasPinConfigured()
+      ? (isPinLockedNow() ? "Status: PIN Aktif (Terkunci)" : "Status: PIN Aktif (Terbuka)")
+      : "Status: PIN Belum Diatur";
+  }
+  if (!modal) return;
+  if (isPinLockedNow()) {
+    modal.classList.add("is-open");
+    modal.style.display = "flex";
+  } else {
+    modal.classList.remove("is-open");
+    modal.style.display = "none";
+  }
+};
+const saveNewPinValue = async (pin) => {
+  const clean = String(pin || "").trim();
+  if (!/^\d{4,6}$/.test(clean)) return { ok: false, msg: "PIN harus 4 sampai 6 digit angka." };
+  const salt = (typeof getDevId === "function" ? getDevId() : "POS") + "-" + Math.random().toString(36).slice(2, 8);
+  const digest = await computePinDigest(clean, salt);
+  if (typeof setStoreVal === "function") {
+    setStoreVal(PIN_HASH_KEY, JSON.stringify({ salt, hash: digest }));
+    setStoreVal(PIN_FAIL_KEY, JSON.stringify({ count: 0, until: 0 }));
+  }
+  setPinLockedFlag(false);
+  syncPinLockModal();
+  return { ok: true, msg: "PIN lokal berhasil disimpan." };
+};
+const lockPinScreen = () => {
+  if (!hasPinConfigured()) return false;
+  setPinLockedFlag(true);
+  syncPinLockModal();
+  return true;
+};
+const unlockPinScreen = async (pin) => {
+  const rec = getPinRecord();
+  if (!rec) { setPinLockedFlag(false); syncPinLockModal(); return { ok: true }; }
+  let failState = { count: 0, until: 0 };
+  try { failState = JSON.parse((typeof getStoreVal === "function" ? getStoreVal(PIN_FAIL_KEY) : "") || "{}") || failState; } catch {}
+  const now = Date.now();
+  if (Number(failState.until || 0) > now) {
+    const sisaDetik = Math.ceil((Number(failState.until) - now) / 1000);
+    return { ok: false, msg: "Terlalu banyak percobaan salah. Tunggu " + sisaDetik + " detik." };
+  }
+  const clean = String(pin || "").trim();
+  const digest = await computePinDigest(clean, rec.salt);
+  if (digest === rec.hash) {
+    if (typeof setStoreVal === "function") setStoreVal(PIN_FAIL_KEY, JSON.stringify({ count: 0, until: 0 }));
+    setPinLockedFlag(false);
+    syncPinLockModal();
+    return { ok: true };
+  }
+  const nextCount = (Number(failState.count) || 0) + 1;
+  const nextUntil = nextCount >= 5 ? now + 30000 : 0;
+  if (typeof setStoreVal === "function") setStoreVal(PIN_FAIL_KEY, JSON.stringify({ count: nextCount, until: nextUntil }));
+  return {
+    ok: false,
+    msg: nextUntil ? "PIN salah 5x. Dikunci sementara 30 detik." : "PIN salah (percobaan ke-" + nextCount + ")."
+  };
+};
+const recoverPinViaLogin = async (akun, sandi, pinBaru) => {
+  const acc = String(akun || "").trim();
+  const pwd = String(sandi || "").trim();
+  if (!acc || pwd.length < 4) return { ok: false, msg: "Isi akun pemilik dan kata sandi (min. 4 karakter)." };
+  const savedAuth = typeof getStoreVal === "function" ? getStoreVal(PIN_AUTH_KEY) : "";
+  const authDigest = await computePinDigest(acc.toLowerCase() + "::" + pwd, "AUTH-SALT-V1");
+  if (savedAuth && savedAuth !== authDigest) {
+    return { ok: false, msg: "Akun atau kata sandi tidak cocok dengan kredensial tersimpan." };
+  }
+  const pinRes = await saveNewPinValue(pinBaru);
+  if (!pinRes.ok) return pinRes;
+  if (!savedAuth && typeof setStoreVal === "function") setStoreVal(PIN_AUTH_KEY, authDigest);
+  return { ok: true, msg: "Login terverifikasi! PIN baru telah aktif." };
+};
+const initPinFeature = () => {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+  if (hasPinConfigured()) setPinLockedFlag(true);
+  syncPinLockModal();
+  const btnSimpan = document.getElementById("btn-simpan-pin");
+  const inpBaru = document.getElementById("input-pin-baru");
+  const inpKonf = document.getElementById("input-pin-konfirmasi");
+  const panelMsg = document.getElementById("pin-panel-pesan");
+  const btnKunci = document.getElementById("btn-kunci-sekarang");
+  const btnOpenLupa1 = document.getElementById("btn-buka-lupa-pin");
+  const btnOpenLupa2 = document.getElementById("btn-lock-lupa-pin");
+  const lupaModal = document.getElementById("modal-lupa-pin-login");
+  const btnCloseLupa = document.getElementById("btn-tutup-lupa-pin");
+  const btnConfirmLupa = document.getElementById("btn-konfirmasi-lupa-pin");
+  const lupaMsg = document.getElementById("lupa-pin-pesan");
+  const unlockInp = document.getElementById("pin-unlock-input");
+  const unlockMsg = document.getElementById("pin-lock-pesan");
+  const btnMasuk = document.getElementById("btn-pin-masuk");
+  const btnClear = document.getElementById("btn-pin-clear");
+  if (btnSimpan && !btnSimpan.dataset.bound) {
+    btnSimpan.dataset.bound = "1";
+    btnSimpan.addEventListener("click", async () => {
+      const p1 = inpBaru ? inpBaru.value.trim() : "";
+      const p2 = inpKonf ? inpKonf.value.trim() : "";
+      if (p1 !== p2) { if (panelMsg) panelMsg.textContent = "Konfirmasi PIN tidak sama."; return; }
+      const res = await saveNewPinValue(p1);
+      if (panelMsg) panelMsg.textContent = res.msg;
+      if (res.ok) { if (inpBaru) inpBaru.value = ""; if (inpKonf) inpKonf.value = ""; }
+    });
+  }
+  if (btnKunci && !btnKunci.dataset.bound) {
+    btnKunci.dataset.bound = "1";
+    btnKunci.addEventListener("click", () => {
+      if (!lockPinScreen()) alert("Atur PIN 4-6 digit terlebih dahulu sebelum mengunci layar.");
+    });
+  }
+  const openLupa = () => {
+    if (lupaMsg) lupaMsg.textContent = "";
+    if (lupaModal) { lupaModal.classList.add("is-open"); lupaModal.style.display = "flex"; }
+  };
+  const closeLupa = () => {
+    if (lupaModal) { lupaModal.classList.remove("is-open"); lupaModal.style.display = "none"; }
+  };
+  if (btnOpenLupa1 && !btnOpenLupa1.dataset.bound) { btnOpenLupa1.dataset.bound = "1"; btnOpenLupa1.addEventListener("click", openLupa); }
+  if (btnOpenLupa2 && !btnOpenLupa2.dataset.bound) { btnOpenLupa2.dataset.bound = "1"; btnOpenLupa2.addEventListener("click", openLupa); }
+  if (btnCloseLupa && !btnCloseLupa.dataset.bound) { btnCloseLupa.dataset.bound = "1"; btnCloseLupa.addEventListener("click", closeLupa); }
+  if (btnConfirmLupa && !btnConfirmLupa.dataset.bound) {
+    btnConfirmLupa.dataset.bound = "1";
+    btnConfirmLupa.addEventListener("click", async () => {
+      const ak = document.getElementById("lupa-pin-akun") ? document.getElementById("lupa-pin-akun").value : "";
+      const sd = document.getElementById("lupa-pin-sandi") ? document.getElementById("lupa-pin-sandi").value : "";
+      const pb = document.getElementById("lupa-pin-baru") ? document.getElementById("lupa-pin-baru").value : "";
+      const res = await recoverPinViaLogin(ak, sd, pb);
+      if (lupaMsg) lupaMsg.textContent = res.msg;
+      if (res.ok) {
+        closeLupa();
+        if (unlockMsg) unlockMsg.textContent = "";
+        if (unlockInp) unlockInp.value = "";
+      }
+    });
+  }
+  if (typeof document.querySelectorAll === "function") {
+    document.querySelectorAll(".pin-key[data-pin-digit]").forEach((k) => {
+      if (k.dataset.bound) return;
+      k.dataset.bound = "1";
+      k.addEventListener("click", () => {
+        if (!unlockInp) return;
+        if (unlockInp.value.length < 6) unlockInp.value += k.getAttribute("data-pin-digit") || "";
+      });
+    });
+  }
+  if (btnClear && !btnClear.dataset.bound) {
+    btnClear.dataset.bound = "1";
+    btnClear.addEventListener("click", () => { if (unlockInp) unlockInp.value = ""; });
+  }
+  if (btnMasuk && !btnMasuk.dataset.bound) {
+    btnMasuk.dataset.bound = "1";
+    btnMasuk.addEventListener("click", async () => {
+      const val = unlockInp ? unlockInp.value : "";
+      const res = await unlockPinScreen(val);
+      if (unlockMsg) unlockMsg.textContent = res.ok ? "" : (res.msg || "PIN salah.");
+      if (unlockInp) unlockInp.value = "";
+    });
+  }
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && hasPinConfigured()) lockPinScreen();
+    });
+  }
+};
 initActivationModal();
+initPinFeature();
 initResetLicenseBtn();
 render();
 
