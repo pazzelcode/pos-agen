@@ -135,6 +135,50 @@
     <div id="monitor-bon-wrap" class="bon-box" style="display:none"><div class="bon-head"><strong>Monitor Pelanggan Bon</strong><span id="bon-ringkasan" class="bon-ringkasan"></span></div><div id="monitor-bon-list" class="bon-list"></div></div>
     <ul id="trx-list" class="trx-list"></ul>
   </section>
+  <section class="card" id="info-panduan-sk-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <h2 style="margin:0;font-size:.95rem">Panduan, Fitur, Keunggulan &amp; S&amp;K</h2>
+        <small style="color:#94a3b8;font-size:.72rem">Petunjuk pemakaian, manfaat aplikasi &amp; aturan lisensi PazzelCode</small>
+      </div>
+      <button type="button" id="btn-toggle-panduan-sk" style="background:#334155;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:.74rem;font-weight:700;cursor:pointer;white-space:nowrap">Buka Info</button>
+    </div>
+    <div id="isi-panduan-sk" style="display:none;margin-top:10px;font-size:.78rem;line-height:1.5;display:none">
+      <div style="margin-bottom:10px">
+        <strong style="color:#ffd166">1. Fitur yang Tersedia</strong>
+        <ul style="padding-left:18px;margin-top:4px">
+          <li>Input transaksi dinamis (bisa tambah jenis layanan), Tujuan, Keterangan, Harga Jual, Modal &amp; hitung laba otomatis.</li>
+          <li>Metode bayar Tunai &amp; Bon bertempo, ringkasan Omzet, Laba Tunai, Bon Aktif, Jumlah Trx, serta Laba &amp; Omzet per Layanan.</li>
+          <li>Pencarian riwayat, filter Semua/Tunai/Bon, navigasi tanggal, Struk, Buku Bon (tagihan WA, tunda tempo, lunas), Audit &amp; Export CSV.</li>
+          <li>Backup ke HP (<code>backup-pos-agen.json</code>), Pulihkan Data, Google Drive, Install PWA, header sticky &amp; Mode Terang/Gelap.</li>
+        </ul>
+      </div>
+      <div style="margin-bottom:10px">
+        <strong style="color:#ffd166">2. Panduan Penggunaan Singkat</strong>
+        <ol style="padding-left:18px;margin-top:4px">
+          <li>Buka <strong>Rekap &amp; Toko</strong>, salin <strong>ID Perangkat</strong> (<code>POS-...</code>), kirim ke admin PazzelCode untuk minta Kode Aktivasi, lalu isi profil konter dan simpan.</li>
+          <li>Catat transaksi harian di <strong>Input Transaksi</strong>, pantau piutang di <strong>Monitor Pelanggan Bon</strong> atau <strong>Buku Bon</strong>, lalu tarik laporan/CSV sesuai periode.</li>
+          <li>Lakukan <strong>Backup ke HP</strong> secara rutin agar file <code>backup-pos-agen.json</code> siap dipulihkan jika ganti HP atau data browser terhapus.</li>
+        </ol>
+      </div>
+      <div style="margin-bottom:10px">
+        <strong style="color:#ffd166">3. Fungsi &amp; Keunggulan</strong>
+        <ul style="padding-left:18px;margin-top:4px">
+          <li>Membantu kasir konter pulsa/kuota, transfer bank, e-wallet, PPOB &amp; jualan barang memantau omzet serta laba bersih tiap layanan secara jelas.</li>
+          <li>Bekerja offline setelah termuat, ringan diakses di HP tanpa biaya sewa server bulanan, dan data tersimpan langsung di perangkat pengguna.</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="color:#ffd166">4. Syarat &amp; Ketentuan</strong>
+        <ul style="padding-left:18px;margin-top:4px">
+          <li>Kode aktivasi terikat pada ID Perangkat dan tidak otomatis berpindah lintas perangkat tanpa aktivasi baru.</li>
+          <li>Data tersimpan lokal di browser; tanggung jawab backup ke HP/Google Drive berada pada pengguna bila cache terhapus atau perangkat berganti.</li>
+          <li>Lisensi berlaku untuk usaha pengguna resmi; dilarang menyebarluaskan kode aktivasi atau menjual ulang aplikasi tanpa izin PazzelCode.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+<script>(function(){const b=document.getElementById("btn-toggle-panduan-sk"),p=document.getElementById("isi-panduan-sk");if(!b||!p)return;b.addEventListener("click",()=>{const open=p.style.display==="none";p.style.display=open?"block":"none";b.textContent=open?"Tutup Info":"Buka Info";});})();</script>
 </main>
 <script src="js/app.js"></script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
