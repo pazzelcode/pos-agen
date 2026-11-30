@@ -127,3 +127,11 @@ body.mode-terang .tujuan-popover{background:#ffffff;border-color:#cbd5e1}
 body.mode-terang .tujuan-chip{background:#ffe4e6;border-color:#fb7185;color:#9f1239}
 body.mode-terang .tujuan-chip:hover{background:#e11d48;color:#ffffff}
 body.mode-terang .bon-tag-merah{color:#dc2626 !important}
+
+/* Kontras Mode Terang v62: Laba & Riwayat */
+body.mode-terang #laba-preview{background:#dcfce7 !important;color:#15803d !important;border-color:#86efac !important}
+body.mode-terang #trx-list,body.mode-terang #trx-list *{border-color:#cbd5e1}
+body.mode-terang #trx-list > li,body.mode-terang #trx-list > div,body.mode-terang #trx-list .trx-item,body.mode-terang #trx-list .card{background:#ffffff !important;color:#0f172a !important}
+body.mode-terang #trx-list h1,body.mode-terang #trx-list h2,body.mode-terang #trx-list h3,body.mode-terang #trx-list h4,body.mode-terang #trx-list strong,body.mode-terang #trx-list b{color:#0f172a !important}
+body.mode-terang #trx-list p,body.mode-terang #trx-list small,body.mode-terang #trx-list span,body.mode-terang #trx-list div{color:#1e293b}
+body.mode-terang #trx-list button{color:#ffffff}
