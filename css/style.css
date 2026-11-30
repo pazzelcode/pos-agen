@@ -135,3 +135,10 @@ body.mode-terang #trx-list > li,body.mode-terang #trx-list > div,body.mode-teran
 body.mode-terang #trx-list h1,body.mode-terang #trx-list h2,body.mode-terang #trx-list h3,body.mode-terang #trx-list h4,body.mode-terang #trx-list strong,body.mode-terang #trx-list b{color:#0f172a !important}
 body.mode-terang #trx-list p,body.mode-terang #trx-list small,body.mode-terang #trx-list span,body.mode-terang #trx-list div{color:#1e293b}
 body.mode-terang #trx-list button{color:#ffffff}
+
+/* Kontras Mode Terang v63: Monitor Bon & Rincian Layanan */
+body.mode-terang #monitor-bon-wrap,body.mode-terang .bon-box{background:#f8fafc !important;border-color:#cbd5e1 !important;color:#0f172a !important}
+body.mode-terang .bon-head,body.mode-terang #bon-ringkasan{color:#0f172a !important}
+body.mode-terang #monitor-bon-wrap strong,body.mode-terang #monitor-bon-wrap span{color:#0f172a !important}
+body.mode-terang #audit-box > div:not([style*="grid-template-columns"]){background:#ffffff !important;color:#0f172a !important;border-color:#cbd5e1 !important}
+body.mode-terang #audit-box > div:not([style*="grid-template-columns"]) strong,body.mode-terang #audit-box > div:not([style*="grid-template-columns"]) b{color:#0f172a !important}
