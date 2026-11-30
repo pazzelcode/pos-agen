@@ -150,3 +150,7 @@ body.mode-terang #modal-aktivasi-pos select,body.mode-terang #modal-aktivasi-pos
 
 /* Kontras Mode Terang v70: Tombol Reset Lisensi */
 body.mode-terang #btn-reset-lisensi{background:#fee2e2 !important;color:#991b1b !important;border-color:#fca5a5 !important}
+
+/* Kontrol buka-tutup Modal Aktivasi v73 */
+#modal-aktivasi-pos{display:none !important}
+#modal-aktivasi-pos.is-open{display:flex !important}

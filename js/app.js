@@ -569,6 +569,14 @@ const syncActWaLink = () => {
   const msg = "Halo PazzelCode, saya ingin registrasi & aktivasi POS Konter & Agen.\nID Perangkat: " + devId + "\nPaket: " + paket + (namaToko ? "\nNama Konter: " + namaToko : "");
   waEl.href = "https://wa.me/6285000000000?text=" + encodeURIComponent(msg);
 };
+const closeActivationModal = () => {
+  const modal = document.getElementById("modal-aktivasi-pos");
+  if (modal) {
+    modal.classList.remove("is-open");
+    closeActivationModal();
+  }
+  pendingTrxDraft = null;
+};
 const openActivationModal = (draft) => {
   if (draft) pendingTrxDraft = draft;
   const modal = document.getElementById("modal-aktivasi-pos");
@@ -580,7 +588,7 @@ const openActivationModal = (draft) => {
   if (msgEl) msgEl.textContent = "";
   if (kodeEl) kodeEl.value = "";
   syncActWaLink();
-  modal.style.display = "flex";
+  modal.classList.add("is-open"); modal.style.display = "flex";
 };
 const initActivationModal = () => {
   const modal = document.getElementById("modal-aktivasi-pos");
@@ -944,3 +952,17 @@ if (btnDrive) {
     }
   });
 }
+
+// === DELEGASI TUTUP MODAL AKTIVASI (v73) ===
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("click", (ev) => {
+  const modal = document.getElementById("modal-aktivasi-pos");
+  if (!modal || !modal.classList.contains("is-open")) return;
+  const closeBtn = ev.target && ev.target.closest ? ev.target.closest("#btn-tutup-modal-act, [data-close-act-modal=\"1\"]") : null;
+  if (closeBtn || ev.target === modal) {
+    ev.preventDefault();
+    closeActivationModal();
+  }
+});
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") closeActivationModal();
+});
