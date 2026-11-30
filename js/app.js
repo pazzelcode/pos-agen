@@ -1172,3 +1172,70 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") closeActivationModal();
 });
+
+// === PERBAIKAN TOMBOL BUKA & KEYPAD PIN (v77) ===
+const handlePinUnlockSubmit = async () => {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+  const unlockInp = document.getElementById("pin-unlock-input");
+  const unlockMsg = document.getElementById("pin-lock-pesan");
+  const val = unlockInp ? String(unlockInp.value || "").trim() : "";
+  if (!val) {
+    if (unlockMsg) unlockMsg.textContent = "Masukkan PIN terlebih dahulu.";
+    return;
+  }
+  const res = typeof unlockPinScreen === "function" ? await unlockPinScreen(val) : { ok: true };
+  if (res && res.ok) {
+    if (unlockMsg) unlockMsg.textContent = "";
+    if (unlockInp) unlockInp.value = "";
+    const modal = document.getElementById("modal-pin-lock");
+    if (modal) {
+      modal.classList.remove("is-open");
+      modal.style.display = "none";
+    }
+  } else {
+    if (unlockMsg) unlockMsg.textContent = (res && res.msg) ? res.msg : "PIN salah.";
+    if (unlockInp) { unlockInp.value = ""; try { unlockInp.focus(); } catch {} }
+  }
+};
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("click", (ev) => {
+    const target = ev.target;
+    if (!target || !target.closest) return;
+    const modal = document.getElementById("modal-pin-lock");
+    if (!modal || !modal.classList.contains("is-open")) return;
+    const unlockInp = document.getElementById("pin-unlock-input");
+    const btnMasuk = target.closest("#btn-pin-masuk");
+    if (btnMasuk) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      handlePinUnlockSubmit();
+      return;
+    }
+    const btnClear = target.closest("#btn-pin-clear");
+    if (btnClear) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (unlockInp) { unlockInp.value = ""; try { unlockInp.focus(); } catch {} }
+      return;
+    }
+    const digitBtn = target.closest(".pin-key[data-pin-digit]");
+    if (digitBtn) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (unlockInp && unlockInp.value.length < 6) {
+        unlockInp.value += digitBtn.getAttribute("data-pin-digit") || "";
+      }
+    }
+  }, true);
+  document.addEventListener("keydown", (ev) => {
+    const modal = document.getElementById("modal-pin-lock");
+    if (!modal || !modal.classList.contains("is-open")) return;
+    if (ev.key === "Enter") {
+      const activeId = document.activeElement && document.activeElement.id;
+      if (activeId === "pin-unlock-input" || activeId === "btn-pin-masuk") {
+        ev.preventDefault();
+        handlePinUnlockSubmit();
+      }
+    }
+  }, true);
+}
