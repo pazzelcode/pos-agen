@@ -221,5 +221,37 @@
   });}
 })();
 </script>
+<div id="modal-aktivasi-pos" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.78);padding:14px;overflow:auto;align-items:center;justify-content:center">
+  <div class="card" style="width:100%;max-width:440px;margin:auto;position:relative;display:grid;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div>
+        <h2 style="margin:0;font-size:1rem">Aktivasi Lisensi POS Konter &amp; Agen</h2>
+        <small style="color:#94a3b8;font-size:.72rem">Lengkapi aktivasi untuk menyimpan transaksi &amp; memakai fitur penuh</small>
+      </div>
+      <button type="button" id="btn-tutup-modal-act" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-weight:700;cursor:pointer">Tutup</button>
+    </div>
+    <div style="padding:8px 10px;border-radius:8px;background:#0b132b;border:1px solid #334155;font-size:.76rem;display:grid;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span>ID Perangkat: <strong id="act-modal-dev-id" style="color:#ffd166">-</strong></span>
+        <button type="button" id="btn-act-salin-id" style="background:#475569;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:.72rem;font-weight:700;cursor:pointer">Salin ID</button>
+      </div>
+      <small style="color:#cbd5e1;font-size:.7rem;line-height:1.4">1. Salin ID Perangkat &amp; pilih paket. 2. Registrasi/bayar via WA ke PazzelCode. 3. Masukkan Kode Aktivasi di bawah.</small>
+    </div>
+    <div style="display:grid;gap:6px">
+      <label style="font-size:.75rem">Pilih Paket Lisensi</label>
+      <select id="act-modal-paket" style="width:100%;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff">
+        <option value="Paket 1 Perangkat (Sekali Beli)">Paket 1 Perangkat — Sekali Beli</option>
+        <option value="Paket 3 Perangkat (Sekali Beli)">Paket 3 Perangkat — Sekali Beli</option>
+      </select>
+      <a id="btn-act-wa" href="https://wa.me/6280000000000" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;background:#16a34a;color:#fff;padding:9px 10px;border-radius:8px;font-size:.78rem;font-weight:700">Registrasi &amp; Konfirmasi Bayar via WA</a>
+    </div>
+    <div style="display:grid;gap:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,.25)">
+      <label for="act-modal-kode" style="font-size:.75rem">Kode Aktivasi</label>
+      <input type="text" id="act-modal-kode" placeholder="Contoh: ACT-XXXXXX" autocomplete="off" style="width:100%;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;text-transform:uppercase">
+      <div id="act-modal-pesan" style="font-size:.72rem;color:#f87171;min-height:16px"></div>
+      <button type="button" id="btn-act-konfirmasi" style="background:#3a86ff;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-size:.8rem;font-weight:700;cursor:pointer">Aktifkan &amp; Simpan Transaksi</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

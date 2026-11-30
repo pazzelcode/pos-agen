@@ -142,3 +142,8 @@ body.mode-terang .bon-head,body.mode-terang #bon-ringkasan{color:#0f172a !import
 body.mode-terang #monitor-bon-wrap strong,body.mode-terang #monitor-bon-wrap span{color:#0f172a !important}
 body.mode-terang #audit-box > div:not([style*="grid-template-columns"]){background:#ffffff !important;color:#0f172a !important;border-color:#cbd5e1 !important}
 body.mode-terang #audit-box > div:not([style*="grid-template-columns"]) strong,body.mode-terang #audit-box > div:not([style*="grid-template-columns"]) b{color:#0f172a !important}
+
+/* Kontras Mode Terang v69: Modal Aktivasi */
+body.mode-terang #modal-aktivasi-pos .card div[style*="background:#0b132b"]{background:#f8fafc !important;color:#0f172a !important;border-color:#cbd5e1 !important}
+body.mode-terang #modal-aktivasi-pos #act-modal-dev-id{color:#b45309 !important}
+body.mode-terang #modal-aktivasi-pos select,body.mode-terang #modal-aktivasi-pos input{background:#ffffff !important;color:#0f172a !important;border-color:#94a3b8 !important}

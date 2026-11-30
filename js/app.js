@@ -541,6 +541,85 @@ btnCsv.addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
+// === MODAL AKTIVASI SAAT SIMPAN TRANSAKSI (v69) ===
+let pendingTrxDraft = null;
+const isLicenseValidNow = () => {
+  if (typeof getDevId !== "function" || typeof makeKeyForDev !== "function") return true;
+  const expected = makeKeyForDev(getDevId());
+  const saved = (typeof getStoreVal === "function" ? getStoreVal(LIC_KEY) : "").trim().toUpperCase();
+  return Boolean(saved && saved === expected);
+};
+const commitTrxDraft = (draft) => {
+  const rows = getData();
+  rows.unshift(draft);
+  saveData(rows);
+  form.reset();
+  if (inputJatuhTempo) inputJatuhTempo.value = "";
+  syncMetodeUI();
+  hitungLaba();
+  render();
+};
+const syncActWaLink = () => {
+  const waEl = document.getElementById("btn-act-wa");
+  if (!waEl || typeof getDevId !== "function") return;
+  const devId = getDevId();
+  const paketEl = document.getElementById("act-modal-paket");
+  const paket = paketEl ? paketEl.value : "Paket 1 Perangkat (Sekali Beli)";
+  const namaToko = (cfgNama && cfgNama.value) ? cfgNama.value.trim() : "";
+  const msg = "Halo PazzelCode, saya ingin registrasi & aktivasi POS Konter & Agen.\nID Perangkat: " + devId + "\nPaket: " + paket + (namaToko ? "\nNama Konter: " + namaToko : "");
+  waEl.href = "https://wa.me/6280000000000?text=" + encodeURIComponent(msg);
+};
+const openActivationModal = (draft) => {
+  if (draft) pendingTrxDraft = draft;
+  const modal = document.getElementById("modal-aktivasi-pos");
+  if (!modal) return;
+  const devEl = document.getElementById("act-modal-dev-id");
+  const msgEl = document.getElementById("act-modal-pesan");
+  const kodeEl = document.getElementById("act-modal-kode");
+  if (devEl && typeof getDevId === "function") devEl.textContent = getDevId();
+  if (msgEl) msgEl.textContent = "";
+  if (kodeEl) kodeEl.value = "";
+  syncActWaLink();
+  modal.style.display = "flex";
+};
+const initActivationModal = () => {
+  const modal = document.getElementById("modal-aktivasi-pos");
+  if (!modal || modal.dataset.bound) return;
+  modal.dataset.bound = "1";
+  const btnClose = document.getElementById("btn-tutup-modal-act");
+  const btnSalin = document.getElementById("btn-act-salin-id");
+  const paketEl = document.getElementById("act-modal-paket");
+  const kodeEl = document.getElementById("act-modal-kode");
+  const msgEl = document.getElementById("act-modal-pesan");
+  const btnOk = document.getElementById("btn-act-konfirmasi");
+  if (btnClose) btnClose.addEventListener("click", () => { modal.style.display = "none"; });
+  if (paketEl) paketEl.addEventListener("change", syncActWaLink);
+  if (btnSalin) btnSalin.addEventListener("click", () => {
+    const devId = typeof getDevId === "function" ? getDevId() : "";
+    if (!devId) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(devId).then(() => { if (msgEl) msgEl.textContent = "ID Perangkat disalin: " + devId; }).catch(() => prompt("Salin ID Perangkat:", devId));
+    } else {
+      prompt("Salin ID Perangkat:", devId);
+    }
+  });
+  if (btnOk) btnOk.addEventListener("click", () => {
+    const inputCode = (kodeEl ? kodeEl.value : "").trim().toUpperCase();
+    const expected = (typeof getDevId === "function" && typeof makeKeyForDev === "function") ? makeKeyForDev(getDevId()) : inputCode;
+    if (!inputCode || inputCode !== expected) {
+      if (msgEl) msgEl.textContent = "Kode aktivasi belum valid. Periksa kembali kode untuk ID Perangkat ini.";
+      return;
+    }
+    if (typeof setStoreVal === "function") setStoreVal(LIC_KEY, expected);
+    modal.style.display = "none";
+    if (pendingTrxDraft) {
+      const d = pendingTrxDraft;
+      pendingTrxDraft = null;
+      commitTrxDraft(d);
+    }
+    alert("Aktivasi berhasil! Lisensi aktif di perangkat ini.");
+  });
+};
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const jenis = document.getElementById('jenis').value;
@@ -555,9 +634,12 @@ form.addEventListener('submit', (e) => {
   const metode = (inputMetode && inputMetode.value === "bon") ? "bon" : "tunai";
   const statusBon = metode === "bon" ? "belum" : "lunas";
   const jatuhTempo = metode === "bon" ? ((inputJatuhTempo && inputJatuhTempo.value) || getPlusHariISO(3)) : "";
-  const rows = getData();
-  rows.unshift({ id: Date.now(), jenis, tujuan, ket, jual, modal, laba, jam, tglISO: getTodayISO(), metode, statusBon, jatuhTempo });
-  saveData(rows);
+  const draftTrx = { id: Date.now(), jenis, tujuan, ket, jual, modal, laba, jam, tglISO: getTodayISO(), metode, statusBon, jatuhTempo };
+  if (!isLicenseValidNow()) {
+    openActivationModal(draftTrx);
+    return;
+  }
+  commitTrxDraft(draftTrx);
   form.reset();
   if (inputJatuhTempo) inputJatuhTempo.value = "";
   syncMetodeUI();
@@ -796,6 +878,7 @@ initAuditUI();
 applyCfg();
 hitungLaba();
 enforceLicense();
+initActivationModal();
 render();
 
 if (btnLihatRiwayat) {
