@@ -18,6 +18,7 @@
   <div style="display:flex;align-items:center;gap:8px">
     <span id="tanggal-hari"></span>
     <button type="button" id="btn-install-pwa" style="background:#facc15;color:#0b132b;border:none;padding:5px 9px;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap">Install Aplikasi</button>
+    <button type="button" id="btn-mode-terang" style="background:#e2e8f0;color:#0f172a;border:none;padding:5px 9px;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap">Mode Terang</button>
     <button type="button" id="btn-toggle-cfg" style="background:#3a86ff;color:#fff;border:none;padding:5px 9px;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer">Rekap & Toko</button>
   </div>
 </header>
@@ -151,6 +152,24 @@
     deferredPrompt=null;
     if(res&&res.outcome==="accepted")setInstalled();
   });
+})();
+</script>
+<script>
+(function(){
+  const KEY="pos_agen_theme_mode";
+  const btn=document.getElementById("btn-mode-terang");
+  const apply=(isLight)=>{
+    document.body.classList.toggle("mode-terang",isLight);
+    if(btn)btn.textContent=isLight?"Mode Gelap":"Mode Terang";
+  };
+  let saved=false;
+  try{saved=localStorage.getItem(KEY)==="light";}catch(e){}
+  apply(saved);
+  if(btn){btn.addEventListener("click",()=>{
+    const next=!document.body.classList.contains("mode-terang");
+    try{localStorage.setItem(KEY,next?"light":"dark");}catch(e){}
+    apply(next);
+  });}
 })();
 </script>
 </body>

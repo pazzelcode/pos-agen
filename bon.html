@@ -27,6 +27,7 @@
         <h1 style="margin:0;font-size:18px">Buku Bon & Tempo Tagihan</h1>
         <small style="color:#94a3b8">Pantau jatuh tempo pelanggan & kirim tagihan WA</small>
       </div>
+      <button type="button" id="btn-mode-terang-bon" class="bon-btn-tunda" style="padding:8px 10px;font-size:.75rem">Mode Terang</button>
       <a href="index.html" class="btn-riwayat" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border-radius:7px;font-size:.75rem;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0">Kembali ke POS</a>
     </header>
 
@@ -80,5 +81,23 @@
     </section>
   </div>
   <script src="js/bon.js"></script>
+<script>
+(function(){
+  const KEY="pos_agen_theme_mode";
+  const btn=document.getElementById("btn-mode-terang-bon");
+  const apply=(isLight)=>{
+    document.body.classList.toggle("mode-terang",isLight);
+    if(btn)btn.textContent=isLight?"Mode Gelap":"Mode Terang";
+  };
+  let saved=false;
+  try{saved=localStorage.getItem(KEY)==="light";}catch(e){}
+  apply(saved);
+  if(btn){btn.addEventListener("click",()=>{
+    const next=!document.body.classList.contains("mode-terang");
+    try{localStorage.setItem(KEY,next?"light":"dark");}catch(e){}
+    apply(next);
+  });}
+})();
+</script>
 </body>
 </html>
