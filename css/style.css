@@ -112,7 +112,7 @@ body.mode-terang #info-status-backup{background:#f8fafc !important;color:#1e293b
 body.mode-terang #info-status-backup strong{color:#0f172a !important}
 body.mode-terang .card div[style*="background:#0b132b"],body.mode-terang .card div[style*="background: #0b132b"]{background:#f8fafc !important;color:#0f172a !important;border-color:#cbd5e1 !important}
 body.mode-terang #info-dev-id{color:#b45309 !important}
-body.mode-terang #btn-salin-id{background:#334155 !important;color:#ffffff !important}
+body.mode-terang #btn-salin-id{background:#e2e8f0 !important;color:#0f172a !important;border:1px solid #94a3b8 !important}
 body.mode-terang #audit-box{background:#f8fafc !important;border-color:#cbd5e1 !important;color:#0f172a !important}
 body.mode-terang #audit-box div[style*="color:#ffd166"],body.mode-terang #audit-box div[style*="color: #ffd166"]{color:#b45309 !important}
 body.mode-terang #audit-box input,body.mode-terang #audit-box select{background:#ffffff !important;color:#0f172a !important;border-color:#94a3b8 !important}
