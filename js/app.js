@@ -1315,3 +1315,158 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   window.addEventListener("load", enforcePinLockOnOpen);
 }
 enforcePinLockOnOpen();
+
+// === AKUN, STATUS BAYAR & LUPA PIN TERVALIDASI (v79) ===
+const ACC_USERS_KEY = "pos_agen_acc_users_v1";
+const ACC_SESSION_KEY = "pos_agen_acc_session_v1";
+const readAccountUsers = () => {
+  const raw = typeof getStoreVal === "function" ? getStoreVal(ACC_USERS_KEY) : "";
+  if (!raw) return {};
+  try { const obj = JSON.parse(raw); return (obj && typeof obj === "object") ? obj : {}; } catch { return {}; }
+};
+const writeAccountUsers = (users) => {
+  if (typeof setStoreVal === "function") setStoreVal(ACC_USERS_KEY, JSON.stringify(users || {}));
+};
+const getActiveAccountSession = () => {
+  const raw = typeof getStoreVal === "function" ? getStoreVal(ACC_SESSION_KEY) : "";
+  if (!raw) return null;
+  try { const s = JSON.parse(raw); return (s && s.email) ? s : null; } catch { return null; }
+};
+const setActiveAccountSession = (sess) => {
+  if (typeof setStoreVal === "function") setStoreVal(ACC_SESSION_KEY, sess ? JSON.stringify(sess) : "");
+};
+const syncAccountBillingUI = () => {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+  const stEl = document.getElementById("acc-status-teks");
+  if (!stEl) return;
+  const sess = getActiveAccountSession();
+  const users = readAccountUsers();
+  const u = sess && users[sess.email] ? users[sess.email] : null;
+  if (!u) {
+    stEl.textContent = "Status: Belum Login / Belum Terdaftar";
+    return;
+  }
+  const bayarLabel = u.paid ? "SUDAH BAYAR (" + (u.paket || "Paket") + ")" : "BELUM BAYAR";
+  stEl.textContent = "Akun: " + u.email + " | Status: " + bayarLabel;
+};
+const registerCustomerAccount = async (email, pass, toko, paket) => {
+  const em = String(email || "").trim().toLowerCase();
+  const pw = String(pass || "").trim();
+  if (!em || !em.includes("@") || pw.length < 4) {
+    return { ok: false, msg: "Masukkan email valid dan kata sandi minimal 4 karakter." };
+  }
+  const users = readAccountUsers();
+  if (users[em]) return { ok: false, msg: "Email sudah terdaftar. Silakan klik Masuk Akun." };
+  const passHash = typeof computePinDigest === "function" ? await computePinDigest(pw, "ACC-PWD-V1") : pw;
+  users[em] = {
+    email: em,
+    passHash,
+    toko: String(toko || "").trim() || "POS KONTER & AGEN",
+    paket: String(paket || "Paket 1 Perangkat (Sekali Beli)"),
+    paid: false,
+    paidAt: ""
+  };
+  writeAccountUsers(users);
+  setActiveAccountSession({ email: em });
+  syncAccountBillingUI();
+  return { ok: true, msg: "Akun terdaftar. Selesaikan pembayaran paket agar fitur penuh & reset PIN aktif." };
+};
+const loginCustomerAccount = async (email, pass) => {
+  const em = String(email || "").trim().toLowerCase();
+  const pw = String(pass || "").trim();
+  const users = readAccountUsers();
+  const u = users[em];
+  if (!u) return { ok: false, msg: "Akun belum terdaftar. Klik Daftar Akun terlebih dahulu." };
+  const passHash = typeof computePinDigest === "function" ? await computePinDigest(pw, "ACC-PWD-V1") : pw;
+  if (u.passHash !== passHash) return { ok: false, msg: "Kata sandi akun salah." };
+  setActiveAccountSession({ email: em });
+  syncAccountBillingUI();
+  return { ok: true, msg: u.paid ? "Login berhasil. Akun aktif & sudah terbayar." : "Login berhasil, namun status pembayaran masih BELUM BAYAR." };
+};
+const confirmAccountPayment = (email, paket) => {
+  const sess = getActiveAccountSession();
+  const em = String(email || (sess && sess.email) || "").trim().toLowerCase();
+  const users = readAccountUsers();
+  if (!em || !users[em]) return { ok: false, msg: "Daftar atau login akun pelanggan terlebih dahulu." };
+  users[em].paid = true;
+  if (paket) users[em].paket = paket;
+  users[em].paidAt = new Date().toISOString();
+  writeAccountUsers(users);
+  setActiveAccountSession({ email: em });
+  if (typeof getDevId === "function" && typeof makeKeyForDev === "function" && typeof setStoreVal === "function") {
+    setStoreVal(LIC_KEY, makeKeyForDev(getDevId()));
+  }
+  syncAccountBillingUI();
+  return { ok: true, msg: "Pembayaran paket terkonfirmasi untuk " + em + ". Akun aktif & siap reset PIN." };
+};
+const recoverPinViaPaidAccount = async (email, pass, pinBaru) => {
+  const em = String(email || "").trim().toLowerCase();
+  const pw = String(pass || "").trim();
+  const users = readAccountUsers();
+  const u = users[em];
+  if (!u) return { ok: false, msg: "Akun belum terdaftar. Reset PIN hanya untuk akun terdaftar & sudah membayar." };
+  const passHash = typeof computePinDigest === "function" ? await computePinDigest(pw, "ACC-PWD-V1") : pw;
+  if (u.passHash !== passHash) return { ok: false, msg: "Email atau kata sandi akun tidak valid." };
+  if (!u.paid) return { ok: false, msg: "Pembayaran paket belum terkonfirmasi. Selesaikan pembayaran akun terlebih dahulu." };
+  if (typeof saveNewPinValue !== "function") return { ok: false, msg: "Fungsi simpan PIN belum tersedia." };
+  const pinRes = await saveNewPinValue(pinBaru);
+  if (!pinRes.ok) return pinRes;
+  setActiveAccountSession({ email: em });
+  syncAccountBillingUI();
+  return { ok: true, msg: "Akun terverifikasi & sudah membayar. PIN baru aktif." };
+};
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("click", async (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const msgEl = document.getElementById("acc-panel-pesan");
+    const emVal = document.getElementById("acc-input-email") ? document.getElementById("acc-input-email").value : "";
+    const pwVal = document.getElementById("acc-input-pass") ? document.getElementById("acc-input-pass").value : "";
+    const tkVal = document.getElementById("acc-input-toko") ? document.getElementById("acc-input-toko").value : "";
+    const pkVal = document.getElementById("acc-select-paket") ? document.getElementById("acc-select-paket").value : "";
+    if (t.closest("#btn-acc-register")) {
+      ev.preventDefault();
+      const r = await registerCustomerAccount(emVal, pwVal, tkVal, pkVal);
+      if (msgEl) msgEl.textContent = r.msg;
+      return;
+    }
+    if (t.closest("#btn-acc-login")) {
+      ev.preventDefault();
+      const r = await loginCustomerAccount(emVal, pwVal);
+      if (msgEl) msgEl.textContent = r.msg;
+      return;
+    }
+    if (t.closest("#btn-acc-pay")) {
+      ev.preventDefault();
+      const r = confirmAccountPayment(emVal, pkVal);
+      if (msgEl) msgEl.textContent = r.msg;
+      return;
+    }
+    if (t.closest("#btn-acc-logout")) {
+      ev.preventDefault();
+      setActiveAccountSession(null);
+      syncAccountBillingUI();
+      if (msgEl) msgEl.textContent = "Sesi akun keluar.";
+      return;
+    }
+    if (t.closest("#btn-konfirmasi-lupa-pin")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const ak = document.getElementById("lupa-pin-akun") ? document.getElementById("lupa-pin-akun").value : "";
+      const sd = document.getElementById("lupa-pin-sandi") ? document.getElementById("lupa-pin-sandi").value : "";
+      const pb = document.getElementById("lupa-pin-baru") ? document.getElementById("lupa-pin-baru").value : "";
+      const lupaMsg = document.getElementById("lupa-pin-pesan");
+      const unlockMsg = document.getElementById("pin-lock-pesan");
+      const unlockInp = document.getElementById("pin-unlock-input");
+      const res = await recoverPinViaPaidAccount(ak, sd, pb);
+      if (lupaMsg) lupaMsg.textContent = res.msg;
+      if (res && res.ok) {
+        if (typeof closeLupaPinModalV78 === "function") closeLupaPinModalV78();
+        if (unlockMsg) unlockMsg.textContent = "";
+        if (unlockInp) unlockInp.value = "";
+      }
+    }
+  }, true);
+  document.addEventListener("DOMContentLoaded", syncAccountBillingUI);
+}
+syncAccountBillingUI();

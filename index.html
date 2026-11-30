@@ -64,7 +64,33 @@
         <div style="display:grid;grid-template-columns:1fr;gap:6px">
           <button type="button" id="btn-audit-csv" style="background:#0284c7;color:#fff;border:none;padding:8px;border-radius:6px;font-size:.78rem;font-weight:700;cursor:pointer">Tarik CSV Audit (Buka di Excel / WPS)</button>
   <button type="button" id="btn-reset-lisensi" style="background:#7f1d1d;color:#fecaca;border:1px solid rgba(248,113,113,.35);border-radius:8px;padding:7px 10px;font-size:.75rem;font-weight:700;cursor:pointer">Reset Lisensi</button>
-<div id="pin-security-box" style="margin-top:10px;padding:10px;border-radius:10px;background:#0b132b;border:1px solid #334155;display:grid;gap:8px">
+<div <div id="account-billing-box" style="margin-top:10px;padding:10px;border-radius:10px;background:#0b132b;border:1px solid #334155;display:grid;gap:8px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <div>
+      <strong style="font-size:.82rem;color:#ffd166">Akun &amp; Status Pembayaran</strong>
+      <div id="acc-status-teks" style="font-size:.72rem;color:#cbd5e1">Status: Belum Login / Belum Terbayar</div>
+    </div>
+    <button type="button" id="btn-acc-logout" style="background:#334155;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:.72rem;font-weight:700;cursor:pointer">Keluar Akun</button>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <input type="email" id="acc-input-email" placeholder="Email pelanggan terdaftar" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:.78rem">
+    <input type="password" id="acc-input-pass" placeholder="Kata sandi akun" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:.78rem">
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <input type="text" id="acc-input-toko" placeholder="Nama Konter / Toko (saat daftar)" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:.78rem">
+    <select id="acc-select-paket" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:.78rem">
+      <option value="Paket 1 Perangkat (Sekali Beli)">Paket 1 Perangkat</option>
+      <option value="Paket 3 Perangkat (Sekali Beli)">Paket 3 Perangkat</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button type="button" id="btn-acc-register" style="background:#0ea5e9;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:.74rem;font-weight:700;cursor:pointer">Daftar Akun</button>
+    <button type="button" id="btn-acc-login" style="background:#3a86ff;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:.74rem;font-weight:700;cursor:pointer">Masuk Akun</button>
+    <button type="button" id="btn-acc-pay" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:7px 10px;font-size:.74rem;font-weight:700;cursor:pointer">Konfirmasi Bayar Paket</button>
+  </div>
+  <div id="acc-panel-pesan" style="font-size:.72rem;color:#93c5fd;min-height:14px"></div>
+</div>
+id="pin-security-box" style="margin-top:10px;padding:10px;border-radius:10px;background:#0b132b;border:1px solid #334155;display:grid;gap:8px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
     <div>
       <strong style="font-size:.82rem;color:#ffd166">Keamanan PIN Lokal</strong>
