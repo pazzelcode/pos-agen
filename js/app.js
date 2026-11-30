@@ -1239,3 +1239,79 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
     }
   }, true);
 }
+
+// === PERBAIKAN LUPA PIN & WAJIB PIN SAAT BUKA ULANG (v78) ===
+const enforcePinLockOnOpen = () => {
+  if (typeof hasPinConfigured === "function" && hasPinConfigured()) {
+    if (typeof setPinLockedFlag === "function") setPinLockedFlag(true);
+    if (typeof syncPinLockModal === "function") syncPinLockModal();
+  }
+};
+const openLupaPinModalV78 = () => {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+  const lupaModal = document.getElementById("modal-lupa-pin-login");
+  const lupaMsg = document.getElementById("lupa-pin-pesan");
+  if (lupaMsg) lupaMsg.textContent = "";
+  if (lupaModal) {
+    lupaModal.classList.add("is-open");
+    lupaModal.style.display = "flex";
+  }
+};
+const closeLupaPinModalV78 = () => {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+  const lupaModal = document.getElementById("modal-lupa-pin-login");
+  if (lupaModal) {
+    lupaModal.classList.remove("is-open");
+    lupaModal.style.display = "none";
+  }
+};
+const submitLupaPinModalV78 = async () => {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
+  const ak = document.getElementById("lupa-pin-akun") ? document.getElementById("lupa-pin-akun").value : "";
+  const sd = document.getElementById("lupa-pin-sandi") ? document.getElementById("lupa-pin-sandi").value : "";
+  const pb = document.getElementById("lupa-pin-baru") ? document.getElementById("lupa-pin-baru").value : "";
+  const lupaMsg = document.getElementById("lupa-pin-pesan");
+  const unlockMsg = document.getElementById("pin-lock-pesan");
+  const unlockInp = document.getElementById("pin-unlock-input");
+  if (typeof recoverPinViaLogin !== "function") return;
+  const res = await recoverPinViaLogin(ak, sd, pb);
+  if (lupaMsg) lupaMsg.textContent = res.msg;
+  if (res && res.ok) {
+    closeLupaPinModalV78();
+    if (unlockMsg) unlockMsg.textContent = "";
+    if (unlockInp) unlockInp.value = "";
+  }
+};
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#btn-buka-lupa-pin, #btn-lock-lupa-pin")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openLupaPinModalV78();
+      return;
+    }
+    if (t.closest("#btn-tutup-lupa-pin")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeLupaPinModalV78();
+      return;
+    }
+    if (t.closest("#btn-konfirmasi-lupa-pin")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      submitLupaPinModalV78();
+    }
+  }, true);
+  document.addEventListener("DOMContentLoaded", enforcePinLockOnOpen);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) enforcePinLockOnOpen();
+    else enforcePinLockOnOpen();
+  });
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("pageshow", enforcePinLockOnOpen);
+  window.addEventListener("load", enforcePinLockOnOpen);
+}
+enforcePinLockOnOpen();

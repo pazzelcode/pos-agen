@@ -163,3 +163,10 @@ body.mode-terang #pin-security-box{background:#f8fafc !important;color:#0f172a !
 body.mode-terang #pin-security-box #pin-status-teks{color:#334155 !important}
 body.mode-terang #pin-security-box input,body.mode-terang #modal-pin-lock input,body.mode-terang #modal-lupa-pin-login input{background:#ffffff !important;color:#0f172a !important;border-color:#94a3b8 !important}
 body.mode-terang #modal-pin-lock .pin-key{background:#f1f5f9 !important;color:#0f172a !important;border-color:#cbd5e1 !important}
+
+/* Perbaikan Kontras Lupa PIN & Modal v78 */
+#modal-lupa-pin-login{z-index:1020 !important}
+#modal-lupa-pin-login.is-open{display:flex !important}
+body.mode-terang #btn-buka-lupa-pin{background:#eff6ff !important;color:#1d4ed8 !important;border-color:#2563eb !important}
+body.mode-terang #btn-lock-lupa-pin{color:#1d4ed8 !important;background:#eff6ff !important;border:1px solid #93c5fd !important;border-radius:8px;padding:7px 10px !important}
+body.mode-terang #modal-lupa-pin-login .card{background:#ffffff !important;color:#0f172a !important;border-color:#cbd5e1 !important}
