@@ -567,7 +567,7 @@ const syncActWaLink = () => {
   const paket = paketEl ? paketEl.value : "Paket 1 Perangkat (Sekali Beli)";
   const namaToko = (cfgNama && cfgNama.value) ? cfgNama.value.trim() : "";
   const msg = "Halo PazzelCode, saya ingin registrasi & aktivasi POS Konter & Agen.\nID Perangkat: " + devId + "\nPaket: " + paket + (namaToko ? "\nNama Konter: " + namaToko : "");
-  waEl.href = "https://wa.me/6285000000000?text=" + encodeURIComponent(msg);
+  waEl.href = "https://wa.me/6285759695969?text=" + encodeURIComponent(msg);
 };
 const closeActivationModal = () => {
   const modal = document.getElementById("modal-aktivasi-pos");
