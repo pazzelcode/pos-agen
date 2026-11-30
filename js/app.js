@@ -877,7 +877,7 @@ syncBackupReminderUI();
 initAuditUI();
 applyCfg();
 hitungLaba();
-enforceLicense();
+// Popup startup dihapus: halaman terbuka langsung, aktivasi dicek saat Simpan Transaksi
 // === TOMBOL RESET LISENSI (v70) ===
 const initResetLicenseBtn = () => {
   const btn = document.getElementById("btn-reset-lisensi");
