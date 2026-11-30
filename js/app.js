@@ -878,7 +878,20 @@ initAuditUI();
 applyCfg();
 hitungLaba();
 enforceLicense();
+// === TOMBOL RESET LISENSI (v70) ===
+const initResetLicenseBtn = () => {
+  const btn = document.getElementById("btn-reset-lisensi");
+  if (!btn || btn.dataset.bound) return;
+  btn.dataset.bound = "1";
+  btn.addEventListener("click", () => {
+    if (!confirm("Hapus lisensi aktif di perangkat ini agar bisa menguji ulang alur aktivasi?")) return;
+    try { localStorage.removeItem(LIC_KEY); } catch {}
+    try { document.cookie = LIC_KEY + "=; max-age=0; path=/; SameSite=Lax"; } catch {}
+    alert("Lisensi aktif telah dihapus. Coba klik Simpan Transaksi untuk menguji modal aktivasi.");
+  });
+};
 initActivationModal();
+initResetLicenseBtn();
 render();
 
 if (btnLihatRiwayat) {
