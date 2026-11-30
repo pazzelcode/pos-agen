@@ -101,3 +101,29 @@ body.mode-terang .tujuan-popover{background:#ffffff;border-color:#cbd5e1}
 body.mode-terang .tujuan-chip{background:#ffe4e6;border-color:#fb7185;color:#9f1239}
 body.mode-terang .tujuan-chip:hover{background:#e11d48;color:#ffffff}
 body.mode-terang .bon-tag-merah{color:#dc2626 !important}
+
+/* Kontras lengkap Mode Terang v61 */
+body.mode-terang .card h2,body.mode-terang .card h3{color:#0f172a !important}
+body.mode-terang label,body.mode-terang .card label{color:#1e293b !important;font-weight:600}
+body.mode-terang .card small,body.mode-terang small{color:#475569 !important}
+body.mode-terang .card strong{color:#0f172a}
+body.mode-terang #btn-buka-drive{background:#e2e8f0 !important;color:#0f172a !important;border-color:#94a3b8 !important}
+body.mode-terang #info-status-backup{background:#f8fafc !important;color:#1e293b !important;border-color:#cbd5e1 !important}
+body.mode-terang #info-status-backup strong{color:#0f172a !important}
+body.mode-terang .card div[style*="background:#0b132b"],body.mode-terang .card div[style*="background: #0b132b"]{background:#f8fafc !important;color:#0f172a !important;border-color:#cbd5e1 !important}
+body.mode-terang #info-dev-id{color:#b45309 !important}
+body.mode-terang #btn-salin-id{background:#334155 !important;color:#ffffff !important}
+body.mode-terang #audit-box{background:#f8fafc !important;border-color:#cbd5e1 !important;color:#0f172a !important}
+body.mode-terang #audit-box div[style*="color:#ffd166"],body.mode-terang #audit-box div[style*="color: #ffd166"]{color:#b45309 !important}
+body.mode-terang #audit-box input,body.mode-terang #audit-box select{background:#ffffff !important;color:#0f172a !important;border-color:#94a3b8 !important}
+body.mode-terang #audit-box div[style*="background:#0f172a"],body.mode-terang #audit-box div[style*="background: #0f172a"],body.mode-terang #audit-box div[style*="background:#1e293b"],body.mode-terang #audit-box div[style*="background: #1e293b"],body.mode-terang #audit-box div[style*="background:#1c2541"],body.mode-terang #audit-box div[style*="background: #1c2541"]{background:#ffffff !important;color:#0f172a !important;border-color:#cbd5e1 !important}
+body.mode-terang #trx-list > div,body.mode-terang #trx-list .card,body.mode-terang #trx-list [style*="background:#0f172a"],body.mode-terang #trx-list [style*="background: #0f172a"],body.mode-terang #trx-list [style*="background:#1e293b"],body.mode-terang #trx-list [style*="background: #1e293b"],body.mode-terang #trx-list [style*="background:#1c2541"],body.mode-terang #trx-list [style*="background: #1c2541"],body.mode-terang #trx-list [style*="background:#0b132b"],body.mode-terang #trx-list [style*="background: #0b132b"]{background:#ffffff !important;color:#0f172a !important;border-color:#cbd5e1 !important}
+body.mode-terang #trx-list small,body.mode-terang #trx-list span{color:#334155}
+body.mode-terang #trx-list strong{color:#0f172a}
+body.mode-terang .btn-filter-trx{background:#f8fafc;border-color:#cbd5e1;color:#1e293b}
+body.mode-terang .btn-filter-trx.aktif{background:#e11d48;border-color:#be123c;color:#ffffff}
+body.mode-terang .btn-list-tujuan{background:#e2e8f0;border-color:#94a3b8;color:#0f172a}
+body.mode-terang .tujuan-popover{background:#ffffff;border-color:#cbd5e1}
+body.mode-terang .tujuan-chip{background:#ffe4e6;border-color:#fb7185;color:#9f1239}
+body.mode-terang .tujuan-chip:hover{background:#e11d48;color:#ffffff}
+body.mode-terang .bon-tag-merah{color:#dc2626 !important}
